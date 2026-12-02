@@ -18,5 +18,8 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.5.0",
     "zod": "^4.6.7"
+  },
+  "allowScripts": {
+    "protobufjs@7.6.6": true
   }
 }

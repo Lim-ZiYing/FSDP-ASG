@@ -45,7 +45,9 @@ async function checkFoodPhoto(imageBuffer, mimeType, dishName) {
           text:
             `This photo was uploaded to a hawker centre food menu app for the dish "${dishName}". `
             + 'Is it a real photo of food or a drink (not a screenshot, meme, person or object)? '
-            + 'Does it plausibly show that dish? Give your confidence that is_food is correct, from 0 to 1.',
+            + 'Does it plausibly show that dish? Be lenient: similar dishes, variations, other angles, '
+            + 'partial views or a dish with sides all count as a match. '
+            + 'Give your confidence that is_food is correct, from 0 to 1.',
         },
       ],
     }],
@@ -57,6 +59,8 @@ async function checkFoodPhoto(imageBuffer, mimeType, dishName) {
   try {
     out = FoodCheck.parse(JSON.parse(response.text));
   } catch {
+    const reason = response.candidates?.[0]?.finishReason || response.promptFeedback?.blockReason || 'unparseable reply';
+    console.warn('AI food check gave no usable answer, sending photo to review:', reason);
     return null;
   }
 

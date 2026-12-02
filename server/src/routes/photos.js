@@ -42,12 +42,14 @@ function detectImageType(buffer) {
   return null;
 }
 
-// Decide what happens to a photo from the AI result
+// Decide what happens to a photo from the AI result.
+// A photo the AI is sure is food goes live even if it doubts the dish match: there is no
+// hawker review screen yet, so 'review' photos would never show up. ai_matches_dish is
+// still saved so a review screen can use it later.
 function decideStatus(ai) {
   if (!ai) return 'review';                                  // AI couldn't decide
-  if (!ai.isFood) return ai.confidence >= SURE ? 'rejected' : 'review';
-  if (ai.confidence < SURE || !ai.matchesDish) return 'review';
-  return 'approved';
+  if (ai.confidence < SURE) return 'review';                 // AI unsure either way
+  return ai.isFood ? 'approved' : 'rejected';
 }
 
 // Reads the login token if there is one. Logged-out visitors can still see photos,
